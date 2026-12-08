@@ -16,7 +16,10 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.Executors;
 
 public class ListaMetrouri extends AppCompatActivity {
     private ListView listView;
@@ -49,6 +52,8 @@ public class ListaMetrouri extends AppCompatActivity {
         adapter = new AdapterMetrou(lista, getApplicationContext(), R.layout.item_metrou);
         listView.setAdapter(adapter);
 
+        incarcaMetrouriDinBazaDeDate();
+
         listView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
@@ -62,8 +67,14 @@ public class ListaMetrouri extends AppCompatActivity {
         listView.setOnItemLongClickListener(new AdapterView.OnItemLongClickListener() {
             @Override
             public boolean onItemLongClick(AdapterView<?> parent, View view, int position, long id) {
+                Metrou deSters = lista.get(position);
                 lista.remove(position);
                 adapter.notifyDataSetChanged();
+
+                Executors.newSingleThreadExecutor().execute(() ->
+                        MetrouDatabase.getInstance(getApplicationContext())
+                                .getMetrouDAO()
+                                .delete(deSters));
                 trimiteListaInapoi();
                 Toast.makeText(ListaMetrouri.this, R.string.metrou_sters, Toast.LENGTH_SHORT).show();
                 return true;
@@ -91,5 +102,28 @@ public class ListaMetrouri extends AppCompatActivity {
         Intent intent = new Intent();
         intent.putExtras(bundle);
         setResult(RESULT_OK, intent);
+    }
+    private void incarcaMetrouriDinBazaDeDate() {
+        Executors.newSingleThreadExecutor().execute(() -> {
+            List<Metrou> listaBd = MetrouDatabase.getInstance(getApplicationContext())
+                    .getMetrouDAO()
+                    .getAllMetrouri();
+
+            runOnUiThread(() -> {
+                Set<Integer> idExistenti = new HashSet<>();
+                for (Metrou m : lista) {
+                    idExistenti.add(m.getId());
+                }
+
+                for (Metrou dinDb : listaBd) {
+                    if (!idExistenti.contains(dinDb.getId())) {
+                        lista.add(dinDb);
+                        idExistenti.add(dinDb.getId());
+                    }
+                }
+
+                adapter.notifyDataSetChanged();
+            });
+        });
     }
 }

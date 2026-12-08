@@ -3,7 +3,13 @@ package com.example.laborator4_taskindividual;
 import android.os.Parcel;
 import android.os.Parcelable;
 
+import androidx.room.Entity;
+import androidx.room.Ignore;
+import androidx.room.PrimaryKey;
+
+@Entity(tableName = "Metrou")
 public class Metrou implements Parcelable {
+    @PrimaryKey
     private int id;
     private String modelLocomotiva;
     private int numarVagoane;
@@ -26,6 +32,7 @@ public class Metrou implements Parcelable {
         this.aerConditionat = aerConditionat;
     }
 
+    @Ignore
     protected Metrou(Parcel in) {
         id = in.readInt();
         modelLocomotiva = in.readString();

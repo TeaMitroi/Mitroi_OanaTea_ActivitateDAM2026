@@ -13,11 +13,14 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
 public class AddMetrouActivity extends AppCompatActivity {
     protected int getLayoutId() {
         return R.layout.activity_activitate_adaugare;
     }
-
+    private ExecutorService executorService = Executors.newSingleThreadExecutor();
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -43,6 +46,20 @@ public class AddMetrouActivity extends AppCompatActivity {
                 vagoane.setText(String.valueOf(primit.getNumarVagoane()));
                 statii.setText(String.valueOf(primit.getNumarStatii()));
                 selecteazaInSpinner(magistrala_SP,primit.getMagistrala());
+
+                if ("Suprateran".equals(primit.getTipTraseu())) {
+                    traseu_RG.check(R.id.suprateran_RB);
+                } else if ("Mixt".equals(primit.getTipTraseu())) {
+                    traseu_RG.check(R.id.mixt_RB);
+                } else {
+                    traseu_RG.check(R.id.subteran_RB);
+                }
+                uzura.setRating(primit.getGradUzura());
+                aer.setChecked(primit.isAerConditionat());
+                accesibil.setChecked(primit.isAccesibilDizabilitati());
+
+                id_ET.setEnabled(false);
+
                 btnSalveaza.setText(R.string.salveaza_modificarile);
             }
         }
@@ -79,13 +96,31 @@ public class AddMetrouActivity extends AppCompatActivity {
             Metrou metrou = new Metrou(id, model, nrVagoane, nrStatii, magistrala, traseu,
                     uzura.getRating(), accesibil.isChecked(), aer.isChecked());
 
-            Bundle bundle = new Bundle();
-            bundle.putParcelable("metrou", metrou);
+            executorService.execute(() -> {
+                MetrouDAO dao = MetrouDatabase.getInstance(getApplicationContext()).getMetrouDAO();
 
-            Intent intent = new Intent();
-            intent.putExtras(bundle);
-            setResult(RESULT_OK, intent);
-            finish();
+                if (it.hasExtra("metrou")) {
+                    dao.update(metrou);
+                } else {
+                    if (dao.getMetrouById(metrou.getId()) != null) {
+                        runOnUiThread(() -> Toast.makeText(AddMetrouActivity.this,
+                                "Exista deja un metrou cu acest ID!", Toast.LENGTH_SHORT).show());
+                        return;
+                    }
+                    dao.insertMetrou(metrou);
+                }
+
+                runOnUiThread(() -> {
+                    Toast.makeText(AddMetrouActivity.this, "Salvat in baza de date!", Toast.LENGTH_SHORT).show();
+                    Bundle bundle = new Bundle();
+                    bundle.putParcelable("metrou", metrou);
+
+                    Intent intent = new Intent();
+                    intent.putExtras(bundle);
+                    setResult(RESULT_OK, intent);
+                    finish();
+                });
+            });
         });
     }
 
