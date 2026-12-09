@@ -1,6 +1,7 @@
 package com.example.laborator4_taskindividual;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Parcelable;
 import android.view.View;
@@ -67,19 +68,32 @@ public class ListaMetrouri extends AppCompatActivity {
         listView.setOnItemLongClickListener(new AdapterView.OnItemLongClickListener() {
             @Override
             public boolean onItemLongClick(AdapterView<?> parent, View view, int position, long id) {
-                Metrou deSters = lista.get(position);
-                lista.remove(position);
-                adapter.notifyDataSetChanged();
+                Metrou preferat = lista.get(position);
+                List<Metrou> preferate = null;
+                if (preferat != null)
+                    preferate.add(preferat);
+                for (int i = 0; i < preferate.size(); i++) {
+                    salveazaInPreferinte(preferate.get(i));
+                }
 
-                Executors.newSingleThreadExecutor().execute(() ->
-                        MetrouDatabase.getInstance(getApplicationContext())
-                                .getMetrouDAO()
-                                .delete(deSters));
-                trimiteListaInapoi();
-                Toast.makeText(ListaMetrouri.this, R.string.metrou_sters, Toast.LENGTH_SHORT).show();
                 return true;
             }
         });
+    }
+    private void salveazaInPreferinte(Metrou metrou) {
+        SharedPreferences sp;
+        sp = getSharedPreferences("sharedPref", MODE_PRIVATE);
+        SharedPreferences.Editor editor = sp.edit();
+        editor.putInt("id", metrou.getId());
+        editor.putString("model", metrou.getModelLocomotiva());
+        editor.putInt("numarVagoane", metrou.getNumarVagoane());
+        editor.putInt("numarStatii", metrou.getNumarStatii());
+        editor.putString("magistrala", metrou.getMagistrala());
+        editor.putString("tipTraseu",metrou.getTipTraseu());
+        editor.putFloat("gradUz", metrou.getGradUzura());
+        editor.putBoolean("acces", metrou.isAccesibilDizabilitati());
+        editor.putBoolean("aerCond", metrou.isAerConditionat());
+        editor.commit();
     }
 
     @Override

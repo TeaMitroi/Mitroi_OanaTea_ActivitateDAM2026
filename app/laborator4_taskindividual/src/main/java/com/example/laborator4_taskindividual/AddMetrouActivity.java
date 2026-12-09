@@ -2,6 +2,7 @@ package com.example.laborator4_taskindividual;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
@@ -13,6 +14,9 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -110,6 +114,8 @@ public class AddMetrouActivity extends AppCompatActivity {
                     dao.insertMetrou(metrou);
                 }
 
+                salveazaInFisier(metrou);
+
                 runOnUiThread(() -> {
                     Toast.makeText(AddMetrouActivity.this, "Salvat in baza de date!", Toast.LENGTH_SHORT).show();
                     Bundle bundle = new Bundle();
@@ -122,6 +128,29 @@ public class AddMetrouActivity extends AppCompatActivity {
                 });
             });
         });
+    }
+
+    private void salveazaInFisier(Metrou metrou) {
+        try {
+            FileOutputStream fos;
+            fos = openFileOutput("fisier", MODE_PRIVATE);
+            fos.write((
+                    "Metrou Id: " + metrou.getId() +
+                            "\n\t Model Locomotiva: " + metrou.getModelLocomotiva() +
+                            "\n\t Numar Vagoane: " + metrou.getNumarVagoane() +
+                            "\n\t Numar Statii: " + metrou.getNumarStatii() +
+                            "\n\t Magistrala: " + metrou.getMagistrala() +
+                            "\n\t Tip Traseu: " + metrou.getTipTraseu() +
+                            "\n\t Grad de Uzura: " + metrou.getGradUzura() + " /5" +
+                            "\n\t Accesibil persoanelor cu dizabilitati: " + (metrou.isAccesibilDizabilitati() ? "Da" : "Nu") +
+                            "\n\t Aer Conditionat: " + (metrou.isAerConditionat() ? "Da" : "Nu") + "\n"
+            ).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            fos.close();
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     private void selecteazaInSpinner(Spinner spinner,String valoare){

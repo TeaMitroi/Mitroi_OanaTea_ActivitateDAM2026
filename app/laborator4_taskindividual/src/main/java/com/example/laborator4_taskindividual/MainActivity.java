@@ -9,13 +9,19 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.room.Room;
 
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
 
 public class MainActivity extends AppCompatActivity {
 
     public ArrayList<Metrou> listaMetrouri = new ArrayList<>();
     private TextView rezultat_TV;
+
+    private ExecutorService executorService;
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
@@ -41,7 +47,9 @@ public class MainActivity extends AppCompatActivity {
             }
         }
         rezultat_TV.setText("Metrouri in lista: " + listaMetrouri.size());
+
     }
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
